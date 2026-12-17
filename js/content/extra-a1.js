@@ -1,0 +1,121 @@
+/* A1 – key grammar rules and model sentences per unit.
+   rules: [rule, example]   sentences: [German, English, optional note]
+   Merged into COURSE by app.js. */
+window.EXTRA = Object.assign(window.EXTRA || {}, {
+  'a1-1': {
+    rules: [
+      ["In a statement the conjugated verb is always in position 2.", "Ich bin Anna."],
+      ["sein is irregular: ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind.", "Wir sind aus Berlin."],
+      ["Use du with friends, family and children; use Sie (always with a capital S) with strangers and at work.", "Wie heißen Sie?"],
+      ["W-questions: question word first, then the verb, then the subject.", "Woher kommst du?"],
+      ["Yes/no questions start with the verb.", "Bist du Studentin?"],
+      ["Regular present-tense endings: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en.", "Ich wohne in Hamburg."],
+    ],
+    sentences: [
+      ["Guten Morgen! Wie geht es Ihnen?", "Good morning! How are you?", "Formal. With friends: Wie geht's?"],
+      ["Danke, gut. Und dir?", "Thanks, fine. And you?", "Informal reply."],
+      ["Ich heiße Lena und komme aus Österreich.", "My name is Lena and I come from Austria."],
+      ["Woher kommen Sie?", "Where are you from?"],
+      ["Ich wohne seit zwei Jahren in München.", "I have lived in Munich for two years.", "German uses the present tense with seit."],
+      ["Freut mich, dich kennenzulernen.", "Nice to meet you."],
+      ["Das ist mein Kollege, Herr Schmidt.", "This is my colleague, Mr Schmidt."],
+      ["Tschüss, bis morgen!", "Bye, see you tomorrow!"],
+    ],
+  },
+  'a1-2': {
+    rules: [
+      ["haben: ich habe, du hast, er/sie/es hat, wir haben, ihr habt, sie/Sie haben.", "Hast du Geschwister?"],
+      ["Possessive articles: mein, dein, sein (his), ihr (her), unser, euer, ihr (their), Ihr (your, formal).", "Das ist meine Schwester."],
+      ["Possessives take the same endings as ein: mein Vater, meine Mutter, mein Kind, meine Eltern.", "Meine Eltern wohnen in Köln."],
+      ["All nouns are written with a capital letter.", "Mein Bruder hat einen Hund."],
+      ["Age is said with sein, not haben: Ich bin … Jahre alt.", "Meine Tochter ist fünf Jahre alt."],
+    ],
+    sentences: [
+      ["Ich habe einen Bruder und zwei Schwestern.", "I have one brother and two sisters."],
+      ["Meine Mutter ist Lehrerin von Beruf.", "My mother is a teacher by profession.", "No article before jobs: Sie ist Lehrerin."],
+      ["Wie alt ist dein Sohn?", "How old is your son?"],
+      ["Mein Opa ist sehr lustig und hat graue Haare.", "My grandpa is very funny and has grey hair."],
+      ["Sind Sie verheiratet? – Nein, ich bin ledig.", "Are you married? – No, I'm single."],
+      ["Ihr Mann heißt Peter.", "Her husband is called Peter.", "ihr = her; Ihr (capital) = your, formal."],
+      ["Habt ihr Kinder?", "Do you (all) have children?"],
+      ["Unsere Familie ist nicht sehr groß.", "Our family isn't very big."],
+    ],
+  },
+  'a1-3': {
+    rules: [
+      ["Nouns have three genders: der (masculine), die (feminine), das (neuter). The plural is always die.", "der Apfel, die Milch, das Brot"],
+      ["In the accusative only the masculine changes: der → den, ein → einen, kein → keinen.", "Ich nehme den Salat."],
+      ["Verbs like haben, möchten, nehmen, essen, trinken and kaufen take an accusative object.", "Ich möchte einen Kaffee."],
+      ["essen and nehmen change their vowel in the du and er forms: du isst, er isst; du nimmst, er nimmt.", "Was nimmst du?"],
+      ["möchte (would like) is the polite way to order: ich möchte, du möchtest, er möchte, wir möchten.", "Wir möchten bitte bezahlen."],
+    ],
+    sentences: [
+      ["Ich hätte gern ein Glas Wasser, bitte.", "I'd like a glass of water, please."],
+      ["Was möchten Sie trinken?", "What would you like to drink?"],
+      ["Ich nehme den Fisch mit Kartoffeln.", "I'll have the fish with potatoes."],
+      ["Zum Frühstück esse ich Brot mit Käse.", "For breakfast I eat bread with cheese.", "Time phrase first, so the verb comes second and the subject third."],
+      ["Isst du gern Gemüse?", "Do you like eating vegetables?", "gern after the verb = to like doing something."],
+      ["Die Suppe ist sehr lecker.", "The soup is very tasty."],
+      ["Haben Sie einen Tisch für zwei Personen?", "Do you have a table for two?"],
+      ["Die Rechnung, bitte!", "The bill, please!"],
+    ],
+  },
+  'a1-4': {
+    rules: [
+      ["Separable verbs split in a statement: the prefix goes to the end.", "Ich stehe um sieben Uhr auf."],
+      ["Verb second: if a time phrase comes first, the subject moves after the verb.", "Am Montag arbeite ich bis fünf."],
+      ["Time with um; halb + next hour means half past the previous hour: halb acht = 7:30.", "Der Kurs beginnt um halb neun."],
+      ["Days and parts of the day take am: am Montag, am Abend – but in der Nacht.", "Am Abend sehe ich fern."],
+      ["Time comes before place in the sentence.", "Ich bin um acht im Büro."],
+    ],
+    sentences: [
+      ["Ich stehe jeden Tag um halb sieben auf.", "I get up at half past six every day."],
+      ["Am Wochenende schlafe ich lange.", "At the weekend I sleep in."],
+      ["Wann fängt der Film an?", "When does the film start?"],
+      ["Nach der Arbeit kaufe ich im Supermarkt ein.", "After work I go shopping at the supermarket."],
+      ["Um wie viel Uhr isst du zu Mittag?", "What time do you have lunch?"],
+      ["Es ist Viertel nach drei.", "It's quarter past three."],
+      ["Am Abend rufe ich meine Mutter an.", "In the evening I call my mother."],
+      ["Ich gehe um elf Uhr ins Bett.", "I go to bed at eleven o'clock."],
+    ],
+  },
+  'a1-5': {
+    rules: [
+      ["From 21 to 99 the units come first: einundzwanzig = one-and-twenty.", "Das kostet siebenundvierzig Euro."],
+      ["Plurals vary (-e, -(e)n, -er, -s, sometimes with umlaut): learn each noun with its plural.", "ein Apfel – zwei Äpfel"],
+      ["The plural article is always die.", "die Tomaten, die Kinder"],
+      ["Prices: 2,50 € is said zwei Euro fünfzig.", "Die Milch kostet einen Euro zwanzig."],
+      ["Quantities need no word for 'of': ein Kilo Tomaten, eine Flasche Wasser.", "Ich nehme ein Kilo Kartoffeln."],
+    ],
+    sentences: [
+      ["Was kostet das?", "How much is that?"],
+      ["Ich brauche sechs Eier und eine Packung Butter.", "I need six eggs and a pack of butter."],
+      ["Haben Sie auch Bananen?", "Do you also have bananas?"],
+      ["Das macht zusammen zwölf Euro achtzig.", "That comes to €12.80 altogether."],
+      ["Kann ich mit Karte zahlen?", "Can I pay by card?"],
+      ["Die Äpfel kosten zwei Euro das Kilo.", "The apples cost two euros a kilo."],
+      ["Ich hätte gern zweihundert Gramm Käse.", "I'd like two hundred grams of cheese."],
+      ["Brauchen Sie eine Tüte?", "Do you need a bag?"],
+    ],
+  },
+  'a1-6': {
+    rules: [
+      ["kein negates nouns that would have ein or no article.", "Ich habe keine Jacke."],
+      ["nicht negates verbs, adjectives, names and nouns with der/die/das.", "Das Wetter ist nicht schön."],
+      ["nicht usually goes to the end, but before adjectives, places and prepositional phrases.", "Ich fahre heute nicht nach Hause."],
+      ["Weather is described with es: es regnet, es schneit, es ist kalt.", "Heute regnet es."],
+      ["An adjective after sein has no ending.", "Der Pullover ist blau."],
+      ["To say yes to a negative question, answer doch.", "Hast du keinen Schirm? – Doch!"],
+    ],
+    sentences: [
+      ["Wie ist das Wetter heute?", "What's the weather like today?"],
+      ["Es ist kalt und windig, zieh eine Jacke an!", "It's cold and windy, put a jacket on!"],
+      ["Ich trage heute keine Mütze.", "I'm not wearing a hat today."],
+      ["Die Hose gefällt mir, aber sie ist zu teuer.", "I like the trousers, but they're too expensive."],
+      ["Im Sommer ist es oft sehr heiß.", "In summer it's often very hot."],
+      ["Das ist nicht mein Mantel.", "That isn't my coat."],
+      ["Hast du keinen Regenschirm? – Doch, hier ist er.", "Don't you have an umbrella? – Yes I do, here it is."],
+      ["Kann ich das Kleid anprobieren?", "Can I try the dress on?"],
+    ],
+  },
+});

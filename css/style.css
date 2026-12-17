@@ -202,3 +202,21 @@ input.answer.wrong { border-color: var(--bad); background: var(--bad-bg); }
 .qs .q { font-weight: 600; margin-bottom: 8px; }
 
 .empty { text-align: center; padding: 40px; color: var(--muted); }
+
+/* key rules */
+.rulebox { margin-bottom: 16px; border-top: 4px solid var(--c, var(--brand)); }
+.rules { margin: 12px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.rules li::marker { color: var(--c, var(--brand)); font-weight: 800; }
+.rules .rex { font-style: italic; color: var(--muted); margin-top: 2px; }
+.lvlpick { display: flex; gap: 6px; }
+.lvlpick a { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); font-weight: 700; color: var(--text); text-decoration: none; }
+.lvlpick a.on { background: var(--c); border-color: var(--c); color: #fff; }
+
+/* model sentences */
+.sents { display: flex; flex-direction: column; gap: 10px; }
+.sent { padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
+.sent .n { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c, var(--brand)); color: #fff; font-size: .8rem; font-weight: 800; display: grid; place-items: center; }
+.sent .de { font-weight: 700; font-size: 1.08rem; }
+.sent .en { color: var(--muted); padding-left: 36px; }
+.sent .note { font-size: .88rem; padding-left: 36px; color: var(--muted); }
+.hide-en .sent .en:not(.shown) { filter: blur(6px); cursor: pointer; user-select: none; }

@@ -6,6 +6,15 @@
   const PASS = 70; // % needed to mark a unit complete
   const app = document.getElementById('app');
 
+  /* Merge per-unit extras (key rules + model sentences) from js/content/extra-*.js */
+  const EXTRA = window.EXTRA || {};
+  for (const L of LEVELS) for (const u of COURSE[L]?.units || []) {
+    const x = EXTRA[u.id];
+    if (!x) continue;
+    u.rules = (x.rules || []).map(([rule, ex]) => ({ rule, ex }));
+    u.sentences = (x.sentences || []).map(([de, en, note]) => ({ de, en, note }));
+  }
+
   /* ---------- helpers ---------- */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -90,7 +99,7 @@
         <div>
           <h1>Learn German, step by step.</h1>
           <p>A complete path through all six CEFR levels — from your first <i>„Hallo!“</i> to near-native mastery.
-          Every unit has vocabulary with audio, a grammar lesson, interactive exercises and a reading text.</p>
+          Every unit has vocabulary with audio, a grammar lesson with key rules, model sentences, interactive exercises and a reading text.</p>
           ${next ? `<a class="btn" href="#/unit/${next.id}/vocab">${doneCount ? 'Continue' : 'Start'}: ${esc(nextInfo.level.id)} · ${esc(next.title)} →</a>` : '<b>🎉 You completed every unit. Herzlichen Glückwunsch!</b>'}
         </div>
         <div class="card">
@@ -123,6 +132,7 @@
       <div class="crumb"><a href="#/">Home</a> › ${L}</div>
       <div class="card levelhead" style="--c:${lvl.color}">
         <div class="row"><h1>${L} · ${esc(lvl.name)}</h1><span class="spacer"></span>
+          <a class="btn ghost small" href="#/rules/${L}">📖 Grammar rules</a>
           <a class="btn small" style="background:${lvl.color}" href="#/review/${L}">Level review quiz</a></div>
         <div class="muted">${esc(lvl.desc)}</div>
         <div class="bar" style="margin:14px 0 4px;--c:${lvl.color}"><i style="width:${p.pct}%"></i></div>
@@ -147,7 +157,7 @@
     if (!f) return notFound();
     const { level: lvl, unit: u } = f;
     const idx = lvl.units.indexOf(u);
-    const tabs = [['vocab', 'Wortschatz · Vocabulary'], ['grammar', 'Grammatik · Grammar'], ['practice', 'Übungen · Practice'], ['reading', 'Lesen · Reading']];
+    const tabs = [['vocab', 'Wortschatz · Vocabulary'], ['grammar', 'Grammatik · Grammar'], ['sentences', 'Sätze · Sentences'], ['practice', 'Übungen · Practice'], ['reading', 'Lesen · Reading']];
     app.innerHTML = `
       <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${lvl.id}">${lvl.id}</a> › Unit ${idx + 1}</div>
       <div class="row"><span style="font-size:2.2rem">${u.icon || '📘'}</span><div><h1>${esc(u.title)}</h1><div class="muted">${esc(u.topic || '')}</div></div></div>
@@ -156,7 +166,7 @@
       </nav>
       <section id="pane" style="--c:${lvl.color}"></section>`;
     const pane = document.getElementById('pane');
-    ({ vocab: vocabPane, grammar: grammarPane, practice: practicePane, reading: readingPane }[tab] || vocabPane)(pane, u, lvl);
+    ({ vocab: vocabPane, grammar: grammarPane, sentences: sentencesPane, practice: practicePane, reading: readingPane }[tab] || vocabPane)(pane, u, lvl);
   }
 
   function vocabPane(pane, u) {
@@ -223,14 +233,92 @@
     });
   }
 
-  function grammarPane(pane, u) {
+  const rulesList = (rules) => `<ol class="rules">${rules.map((r) => `
+      <li><div>${esc(r.rule)}</div>${r.ex ? `<div class="rex">${esc(r.ex)} ${sayBtn(r.ex)}</div>` : ''}</li>`).join('')}</ol>`;
+
+  function grammarPane(pane, u, lvl) {
     if (!u.grammar) { pane.innerHTML = '<div class="empty">No grammar lesson in this unit.</div>'; return; }
     pane.innerHTML = `
+      ${u.rules?.length ? `<div class="card rulebox">
+        <div class="row"><h2 style="margin:0">📌 Key rules</h2><span class="spacer"></span><a class="muted" href="#/rules/${lvl.id}">All ${lvl.id} rules →</a></div>
+        ${rulesList(u.rules)}</div>` : ''}
       <div class="card grammar"><h2>${esc(u.grammar.title)}</h2>${u.grammar.html}</div>
-      <div class="row" style="margin-top:16px;justify-content:flex-end"><a class="btn" href="#/unit/${u.id}/practice">Practise it →</a></div>`;
+      <div class="row" style="margin-top:16px;justify-content:flex-end">
+        ${u.sentences?.length ? `<a class="btn ghost" href="#/unit/${u.id}/sentences">See it in sentences</a>` : ''}
+        <a class="btn" href="#/unit/${u.id}/practice">Practise it →</a></div>`;
     pane.querySelectorAll('.grammar .ex').forEach((el) => {
       el.insertAdjacentHTML('beforeend', ' ' + sayBtn(el.textContent.trim()));
     });
+  }
+
+  function sentencesPane(pane, u) {
+    const list = u.sentences || [];
+    if (!list.length) { pane.innerHTML = '<div class="empty">No model sentences in this unit.</div>'; return; }
+    let hideEn = false;
+    const draw = () => {
+      pane.innerHTML = `
+        <div class="row" style="margin-bottom:14px"><span class="muted">${list.length} useful sentences · tap 🔊 to listen and repeat</span><span class="spacer"></span>
+          <button class="btn ghost small" id="hide">${hideEn ? 'Show English' : 'Hide English'}</button>
+          <button class="btn small" id="drill">Practise sentences</button></div>
+        <div class="sents ${hideEn ? 'hide-en' : ''}">${list.map((s, k) => `
+          <div class="card sent">
+            <div class="row"><span class="n">${k + 1}</span><span class="de">${esc(s.de)}</span><span class="spacer"></span>${sayBtn(s.de)}</div>
+            <div class="en" tabindex="0" title="Click to reveal">${esc(s.en)}</div>
+            ${s.note ? `<div class="note">💡 ${esc(s.note)}</div>` : ''}
+          </div>`).join('')}</div>
+        <div class="row" style="margin-top:16px;justify-content:flex-end"><a class="btn" href="#/unit/${u.id}/practice">Go to exercises →</a></div>`;
+      pane.querySelector('#hide').onclick = () => { hideEn = !hideEn; draw(); };
+      pane.querySelectorAll('.sent .en').forEach((el) => el.onclick = () => el.classList.add('shown'));
+      pane.querySelector('#drill').onclick = () => runExercises(pane, sentenceQuiz(list), {
+        onFinish: (c) => addXP(c * 5),
+        onExit: draw,
+        exitLabel: 'Back to sentences',
+      });
+    };
+    draw();
+  }
+
+  /* Exercises built from model sentences: dictation, sentence building and meaning. */
+  function sentenceQuiz(list) {
+    let listens = 0;
+    return shuffle(list).map((s) => {
+      const n = s.de.split(/\s+/).length;
+      if (listens < 2 && n <= 7) { listens++; return { type: 'listen', say: s.de }; }
+      if (n <= 10 && !/[–-]/.test(s.de)) return { type: 'order', q: `Build the sentence: “${s.en}”`, answer: s.de, say: s.de };
+      const opts = shuffle([s.en, ...shuffle(list.filter((o) => o !== s)).slice(0, 3).map((o) => o.en)]);
+      return { type: 'mc', q: `What does this mean? „${s.de}“`, options: opts, answer: opts.indexOf(s.en), say: s.de };
+    });
+  }
+
+  function rulesRef(L) {
+    const lvl = COURSE[L];
+    if (!lvl) return notFound();
+    app.innerHTML = `
+      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Grammar rules</div>
+      <div class="row"><h1>${L} · Grammar rules</h1><span class="spacer"></span>
+        <nav class="lvlpick">${LEVELS.filter((x) => COURSE[x]).map((x) => `<a href="#/rules/${x}" class="${x === L ? 'on' : ''}" style="--c:${COURSE[x].color}">${x}</a>`).join('')}</nav></div>
+      <p class="muted">Every key rule of ${L} on one page, unit by unit. Tap 🔊 to hear the examples.</p>
+      <input class="answer" id="rq" placeholder="Search rules, e.g. dative, weil, Perfekt…" style="margin-bottom:16px">
+      <div id="rlist" style="--c:${lvl.color}">${lvl.units.map((u, i) => `
+        <div class="card rulebox" data-unit>
+          <div class="row"><h2 style="margin:0">${u.icon || '📘'} Unit ${i + 1}: ${esc(u.grammar?.title || u.title)}</h2><span class="spacer"></span>
+            <a class="muted" href="#/unit/${u.id}/grammar">Full lesson →</a></div>
+          ${rulesList(u.rules || [])}
+        </div>`).join('')}</div>
+      <div class="empty" id="rnone" hidden>No rule matches your search.</div>`;
+    const q = app.querySelector('#rq');
+    q.oninput = () => {
+      const t = norm(q.value);
+      let any = false;
+      app.querySelectorAll('[data-unit]').forEach((card) => {
+        let shown = 0;
+        card.querySelectorAll('.rules li').forEach((li) => { const m = !t || norm(li.textContent).includes(t); li.hidden = !m; if (m) shown++; });
+        const head = norm(card.querySelector('h2').textContent).includes(t);
+        if (head && t) { card.querySelectorAll('.rules li').forEach((li) => { li.hidden = false; }); shown = 1; }
+        card.hidden = !shown; if (shown) any = true;
+      });
+      app.querySelector('#rnone').hidden = any;
+    };
   }
 
   function practicePane(pane, u) {
@@ -482,6 +570,7 @@
     else if (parts[0] === 'level') level(parts[1]);
     else if (parts[0] === 'unit') unitView(parts[1], parts[2]);
     else if (parts[0] === 'review') review(parts[1]);
+    else if (parts[0] === 'rules') rulesRef(parts[1]);
     else notFound();
   }
   window.addEventListener('hashchange', route);
