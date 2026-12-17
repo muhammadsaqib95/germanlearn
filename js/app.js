@@ -26,6 +26,24 @@
 
   /* Level grammar reference (pronouns, gender, cases, tenses…) from js/content/grammar-*.js */
   const GRAMMAR = window.GRAMMAR || {};
+  // Back arrow shown before every breadcrumb; goes one step back in history (home if there is none).
+  const BACK = `<button class="back" data-back title="Back" aria-label="Go back">←</button>`;
+  // Each history entry remembers how deep into the app it is, so the arrow never leaves the site.
+  let depth = 0;
+  const markDepth = () => {
+    if (history.state && typeof history.state.depth === 'number') depth = history.state.depth;
+    else { history.replaceState({ depth }, ''); }
+  };
+  if (!(history.state && typeof history.state.depth === 'number')) history.replaceState({ depth: 0 }, '');
+  else depth = history.state.depth;
+  window.addEventListener('hashchange', () => {
+    if (history.state && typeof history.state.depth === 'number') depth = history.state.depth;
+    else { depth += 1; markDepth(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-back]')) return;
+    if (depth > 0) history.back(); else location.hash = '#/';
+  });
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -158,7 +176,7 @@
     if (!lvl) return notFound();
     const p = levelProgress(lvl);
     app.innerHTML = `
-      <div class="crumb"><a href="#/">Home</a> › ${L}</div>
+      <div class="crumb">${BACK}<a href="#/">Home</a> › ${L}</div>
       <div class="card levelhead" style="--c:${lvl.color}">
         <div class="row"><h1>${L} · ${esc(lvl.name)}</h1><span class="spacer"></span>
           ${GRAMMAR[L] ? `<a class="btn ghost small" href="#/grammar/${L}">📚 Grammar reference</a>` : ''}
@@ -189,7 +207,7 @@
     const idx = lvl.units.indexOf(u);
     const tabs = [['vocab', 'Wortschatz · Vocabulary'], ['grammar', 'Grammatik · Grammar'], ['sentences', 'Sätze · Sentences'], ['practice', 'Übungen · Practice'], ['scenario', 'Szenario · Scenario'], ['reading', 'Lesen · Reading']];
     app.innerHTML = `
-      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${lvl.id}">${lvl.id}</a> › Unit ${idx + 1}</div>
+      <div class="crumb">${BACK}<a href="#/">Home</a> › <a href="#/level/${lvl.id}">${lvl.id}</a> › Unit ${idx + 1}</div>
       <div class="row"><span style="font-size:2.2rem">${u.icon || '📘'}</span><div><h1>${esc(u.title)}</h1><div class="muted">${esc(u.topic || '')}</div></div></div>
       <nav class="tabs" style="--c:${lvl.color}">
         ${tabs.map(([k, label]) => `<a href="#/unit/${id}/${k}" class="${k === tab ? 'on' : ''}">${label}</a>`).join('')}
@@ -386,7 +404,7 @@
     const lvl = COURSE[L];
     if (!lvl) return notFound();
     app.innerHTML = `
-      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Grammar rules</div>
+      <div class="crumb">${BACK}<a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Grammar rules</div>
       <div class="row"><h1>${L} · Grammar rules</h1><span class="spacer"></span>
         <nav class="lvlpick">${LEVELS.filter((x) => COURSE[x]).map((x) => `<a href="#/rules/${x}" class="${x === L ? 'on' : ''}" style="--c:${COURSE[x].color}">${x}</a>`).join('')}</nav></div>
       <p class="muted">Every key rule of ${L} on one page, unit by unit. Tap 🔊 to hear the examples.</p>
@@ -427,7 +445,7 @@
     if (!list) return notFound();
     const color = COURSE[L]?.color || 'var(--brand)';
     app.innerHTML = `
-      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Grammar reference</div>
+      <div class="crumb">${BACK}<a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Grammar reference</div>
       <div class="row"><h1>${L} · Grammar reference</h1><span class="spacer"></span>${lvlPick(L, 'grammar')}</div>
       <p class="muted">Every grammar topic of ${L} with full tables, rules, examples and a quiz. Colours show gender everywhere: ${genderKey}</p>
       <input class="answer" id="gq" placeholder="Search grammar, e.g. pronouns, dative, Perfekt, adjective endings…" style="margin-bottom:16px">
@@ -457,7 +475,7 @@
     const color = COURSE[L]?.color || 'var(--brand)';
     const key = `${L}/${t.id}`;
     app.innerHTML = `
-      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › <a href="#/grammar/${L}">Grammar reference</a> › ${esc(t.title)}</div>
+      <div class="crumb">${BACK}<a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › <a href="#/grammar/${L}">Grammar reference</a> › ${esc(t.title)}</div>
       <div class="gpage" style="--c:${color}">
         <div class="row"><h1>${t.icon || '📘'} ${esc(t.title)}</h1><span class="spacer"></span><span class="badge">${L} · topic ${i + 1} of ${list.length}</span></div>
         <div class="card gintro">${t.intro}${/<(ma|fe|ne|pl)>/.test(JSON.stringify(t)) ? genderKey : ''}</div>
@@ -555,7 +573,7 @@
     const vocab = lvl.units.flatMap((u) => u.vocab);
     const qs = shuffle([...shuffle(pool).slice(0, 10), ...vocabQuiz(vocab, 5)]);
     app.innerHTML = `
-      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Review</div>
+      <div class="crumb">${BACK}<a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Review</div>
       <h1>${L} Level review</h1><p class="muted">15 mixed questions from every unit of ${L}.</p>
       <section id="pane" style="--c:${lvl.color}"></section>`;
     runExercises(document.getElementById('pane'), qs, {
