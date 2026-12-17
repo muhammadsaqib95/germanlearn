@@ -1,0 +1,338 @@
+/* C1 grammar reference. */
+window.GRAMMAR = window.GRAMMAR || {};
+window.GRAMMAR.C1 = [
+  {
+    id: 'konjunktiv-1-full', icon: '📰', title: 'Indirect speech: the full Konjunktiv I system',
+    intro: 'In formal texts, all reported speech is in Konjunktiv I. When a Konjunktiv I form is <b>identical to the indicative</b>, it is replaced by <b>Konjunktiv II</b> so the reader still sees it is reported.',
+    tables: [
+      { cap: 'Konjunktiv I – full paradigm', head: ['Person', 'sein', 'haben', 'werden', 'können', 'kommen'], rows: [
+        ['ich', 'sei', 'habe → <b>hätte</b>', 'werde → <b>würde</b>', 'könne', 'komme → <b>käme</b>'],
+        ['du', 'sei(e)st', 'habest', 'werdest', 'könnest', 'kommest'],
+        ['er / sie / es', '<b>sei</b>', '<b>habe</b>', '<b>werde</b>', '<b>könne</b>', '<b>komme</b>'],
+        ['wir', 'seien', 'haben → <b>hätten</b>', 'werden → <b>würden</b>', 'können → <b>könnten</b>', 'kommen → <b>kämen</b>'],
+        ['ihr', 'seiet', 'habet', 'werdet → würdet', 'könnet', 'kommet'],
+        ['sie / Sie', 'seien', 'haben → <b>hätten</b>', 'werden → <b>würden</b>', 'können → <b>könnten</b>', 'kommen → <b>kämen</b>'],
+      ] },
+      { cap: 'Time in indirect speech', head: ['Time of original', 'Konjunktiv I', 'Example'], rows: [
+        ['present', 'Konj. I present', 'Sie sagt, sie <b>arbeite</b> viel.'],
+        ['any past', 'habe/sei + participle', 'Sie sagt, sie <b>habe</b> viel <b>gearbeitet</b>.'],
+        ['future', 'werde + infinitive', 'Sie sagt, sie <b>werde</b> mehr <b>arbeiten</b>.'],
+        ['passive present', 'werde + participle', 'Es heißt, das Gesetz <b>werde</b> geändert.'],
+        ['passive past', 'sei + participle + worden', 'Es heißt, das Gesetz <b>sei</b> geändert <b>worden</b>.'],
+      ] },
+    ],
+    points: [
+      'In practice, only <b>sein</b> has a full distinct paradigm; for all other verbs, Konjunktiv I is clearly used in the <b>3rd person singular</b> (and du/ihr forms in literary texts).',
+      'Replacement rule: Konj. I = indicative → use Konj. II; if Konj. II is also ambiguous (regular verbs: sie <i>arbeiteten</i>) → use <b>würde + infinitive</b>.',
+      'Reporting verbs and phrases: <i>behaupten, betonen, erklären, mitteilen, berichten, laut, zufolge, Angaben zufolge, wie … mitteilte</i>.',
+      'Konjunktiv I signals <b>distance</b>: the writer does not vouch for the truth. Indicative = the writer accepts it as fact.',
+      'Questions use ob or the question word; commands use sollen/mögen: <i>Er bat mich, ich <b>möge</b> warten.</i>',
+    ],
+    examples: [
+      ['Die Sprecherin erklärte, man habe alle Optionen geprüft.', 'The spokeswoman explained that all options had been examined.'],
+      ['Die Zeugen gaben an, sie hätten nichts gesehen.', 'The witnesses stated that they had seen nothing.'],
+      ['Er behauptete, er sei zur Tatzeit zu Hause gewesen.', 'He claimed he had been at home at the time of the crime.'],
+      ['Dem Bericht zufolge werde die Zahl weiter steigen.', 'According to the report, the number will continue to rise.'],
+    ],
+    quiz: [
+      { type: 'fill', q: '„Wir haben keine Fehler gemacht.“ → Die Manager sagten, sie ___ keine Fehler gemacht.', answer: 'hätten', explain: 'Konj. I “haben” = indicative → replaced by Konj. II hätten.' },
+      { type: 'fill', q: '„Ich bin unschuldig.“ → Der Angeklagte sagt, er ___ unschuldig.', answer: 'sei', explain: 'sein → er sei.' },
+      { type: 'mc', q: '„Die Mieten steigen.“ → Experten meinen, die Mieten ___.', options: ['steigen', 'stiegen', 'würden steigen'], answer: 2, explain: 'Konj. I (steigen) = indicative, Konj. II (stiegen) = Präteritum → use würden steigen.' },
+      { type: 'mc', q: '„Die Brücke wurde gesperrt.“ → Es hieß, die Brücke ___ gesperrt worden.', options: ['wäre', 'sei', 'werde'], answer: 1, explain: 'Passive past in indirect speech: sei + participle + worden.' },
+    ],
+  },
+  {
+    id: 'nominal-style', icon: '🏛️', title: 'Nominal style vs verbal style',
+    intro: 'Academic, legal and official German prefers the <b>nominal style</b>: clauses are turned into noun phrases with prepositions. Being able to switch between the two styles is a key C1 skill.',
+    tables: [
+      { cap: 'Transforming clauses', head: ['Relation', 'Verbal style (clause)', 'Nominal style (preposition)'], rows: [
+        ['reason', 'Weil er krank war, …', '<b>Wegen</b> seiner Krankheit …'],
+        ['concession', 'Obwohl es regnete, …', '<b>Trotz</b> des Regens …'],
+        ['time (before)', 'Bevor er abreiste, …', '<b>Vor</b> seiner Abreise …'],
+        ['time (after)', 'Nachdem er angekommen war, …', '<b>Nach</b> seiner Ankunft …'],
+        ['time (during)', 'Während er studierte, …', '<b>Während</b> seines Studiums …'],
+        ['condition', 'Wenn es Probleme gibt, …', '<b>Bei</b> Problemen …'],
+        ['purpose', 'Damit die Umwelt geschützt wird, …', '<b>Zum Schutz</b> der Umwelt …'],
+        ['means', 'Indem man Energie spart, …', '<b>Durch</b> Energiesparen …'],
+        ['consequence', '…, sodass die Kosten stiegen.', '…, <b>mit der Folge</b> steigender Kosten.'],
+      ] },
+      { cap: 'Noun formation', head: ['Verb', 'Noun', 'Verb', 'Noun'], rows: [
+        ['ankommen', 'die Ankunft', 'entscheiden', 'die Entscheidung'], ['abfahren', 'die Abfahrt', 'teilnehmen', 'die Teilnahme'], ['beginnen', 'der Beginn', 'verlieren', 'der Verlust'],
+        ['steigen', 'der Anstieg', 'sinken', 'der Rückgang'], ['untersuchen', 'die Untersuchung', 'zunehmen', 'die Zunahme'],
+      ] },
+    ],
+    points: [
+      'The subject of the clause becomes a <b>genitive</b> or a possessive: <i>Die Preise steigen → der Anstieg <b>der Preise</b></i>; <i>er kommt an → <b>seine</b> Ankunft</i>.',
+      'The object of the clause often becomes a genitive or <b>von</b> + dative: <i>Man repariert die Straße → die Reparatur <b>der Straße</b></i>.',
+      'Adverbs become adjectives: <i>Er kam <b>pünktlich</b> an → seine <b>pünktliche</b> Ankunft</i>.',
+      'Nominal style is precise but heavy — in speech and journalism, the verbal style is easier to follow.',
+    ],
+    examples: [
+      ['Nach Abschluss des Studiums begann sie bei einer Bank.', 'After completing her degree, she started at a bank.'],
+      ['Bei schlechtem Wetter fällt die Veranstaltung aus.', 'In bad weather the event will be cancelled.'],
+      ['Durch die Einführung neuer Technologien wurden Kosten gespart.', 'Costs were saved through the introduction of new technologies.'],
+    ],
+    quiz: [
+      { type: 'mc', q: 'Obwohl die Kosten hoch waren, … =', options: ['Wegen der hohen Kosten …', 'Trotz der hohen Kosten …', 'Bei hohen Kosten …'], answer: 1, explain: 'Concession: obwohl → trotz.' },
+      { type: 'fill', q: 'Nachdem er angekommen war → Nach seiner ___', answer: 'Ankunft', explain: 'ankommen → die Ankunft.' },
+      { type: 'mc', q: 'Wenn Fragen auftreten, … =', options: ['Bei Fragen …', 'Nach Fragen …', 'Wegen Fragen …'], answer: 0, explain: 'Condition (wenn) → bei.' },
+    ],
+  },
+  {
+    id: 'extended-attributes', icon: '🧬', title: 'Extended participial attributes',
+    intro: 'In written German, long information can be packed <b>between the article and the noun</b>. Read them from the article, jump to the noun, then read the middle part backwards.',
+    tables: [
+      { cap: 'From relative clause to extended attribute', head: ['Relative clause', 'Extended attribute'], rows: [
+        ['die Studie, die im letzten Jahr veröffentlicht wurde', 'die im letzten Jahr <b>veröffentlichte</b> Studie'],
+        ['die Kinder, die auf dem Spielplatz laut spielen', 'die auf dem Spielplatz laut <b>spielenden</b> Kinder'],
+        ['ein Problem, das schwer zu lösen ist', 'ein schwer <b>zu lösendes</b> Problem'],
+        ['die Maßnahmen, die die Regierung beschlossen hat', 'die von der Regierung <b>beschlossenen</b> Maßnahmen'],
+        ['der Zug, der seit Stunden verspätet ist', 'der seit Stunden <b>verspätete</b> Zug'],
+      ] },
+      { cap: 'How to read them', head: ['Step', 'die / seit Jahren steigenden / Mieten'], rows: [
+        ['1. Article', 'die …'], ['2. Find the noun (after the participle)', '… Mieten'], ['3. Participle = verb of the relative clause', 'steigenden → die steigen'], ['4. Everything in between belongs to it', 'seit Jahren → die Mieten, die seit Jahren steigen'],
+      ] },
+    ],
+    points: [
+      '<b>Partizip I</b> = active/simultaneous; <b>Partizip II</b> = passive/completed; <b>zu + Partizip I</b> = must/can be done (<i>die zu erledigende Arbeit</i> = the work that has to be done).',
+      'Agents in the passive become <b>von</b> + dative: <i>die <b>von uns</b> entwickelte Software</i>.',
+      'Typical of science, law and newspapers. In your own speech, prefer relative clauses.',
+    ],
+    examples: [
+      ['Die von Experten geforderten Reformen wurden abgelehnt.', 'The reforms demanded by experts were rejected.'],
+      ['Wir suchen eine fließend Deutsch sprechende Mitarbeiterin.', 'We are looking for an employee who speaks fluent German.'],
+      ['Die bis Ende Mai einzureichenden Unterlagen …', 'The documents to be submitted by the end of May …'],
+    ],
+    quiz: [
+      { type: 'fill', q: 'die Probleme, die noch zu lösen sind → die noch zu ___ Probleme', answer: 'lösenden', explain: 'zu + Partizip I + ending: die noch zu lösenden Probleme.' },
+      { type: 'mc', q: '„das vor Kurzem renovierte Hotel“ means…', options: ['the hotel that is renovating', 'the hotel that was recently renovated', 'the hotel that must be renovated'], answer: 1, explain: 'Partizip II = passive/completed.' },
+      { type: 'fill', q: 'der Mann, der am Fenster steht → der am Fenster ___ Mann', answer: 'stehende', explain: 'Active, simultaneous → Partizip I + -e: stehende.' },
+    ],
+  },
+  {
+    id: 'funktionsverbgefuege', icon: '🏢', title: 'Noun-verb combinations (Funktionsverbgefüge)',
+    intro: 'A <b>Funktionsverbgefüge</b> is a fixed combination of a noun and a “light” verb, which carries the meaning of a simple verb. They are typical of formal and official German.',
+    tables: [
+      { cap: 'Common combinations', head: ['Noun-verb combination', '= simple verb', 'Meaning'], rows: [
+        ['eine Entscheidung <b>treffen</b>', 'entscheiden', 'make a decision'],
+        ['zur Verfügung <b>stellen</b>', 'bereitstellen', 'make available'],
+        ['in Frage <b>kommen</b>', 'möglich sein', 'be an option'],
+        ['Kritik <b>üben</b> an', 'kritisieren', 'criticise'],
+        ['in Anspruch <b>nehmen</b>', 'nutzen / beanspruchen', 'make use of'],
+        ['zum Ausdruck <b>bringen</b>', 'ausdrücken', 'express'],
+        ['in Kraft <b>treten</b>', 'gültig werden', 'come into force'],
+        ['Bescheid <b>geben / sagen</b>', 'informieren', 'let someone know'],
+        ['eine Frage <b>stellen</b>', 'fragen', 'ask a question'],
+        ['Rücksicht <b>nehmen</b> auf', 'berücksichtigen', 'show consideration'],
+        ['zur Sprache <b>bringen</b>', 'ansprechen', 'raise (a topic)'],
+        ['in Betracht <b>ziehen</b>', 'erwägen', 'consider'],
+        ['Abschied <b>nehmen</b> von', 'sich verabschieden', 'say goodbye'],
+        ['zu Ende <b>bringen</b> / <b>gehen</b>', 'beenden / enden', 'finish'],
+      ] },
+    ],
+    points: [
+      'The noun carries the meaning, the verb carries tense/person. The noun is often fixed without an article (in Frage, zur Sprache).',
+      'Some combinations express the <b>beginning</b> (in Bewegung <b>setzen</b> / <b>geraten</b>), the <b>process</b> (in Bewegung <b>sein</b>) or a <b>passive</b> meaning (zur Diskussion <b>stehen</b> = is being discussed; Anwendung <b>finden</b> = is applied).',
+      'Negation usually with <b>nicht</b> before the noun phrase: <i>Das kommt <b>nicht</b> in Frage!</i> (Out of the question!)',
+    ],
+    examples: [
+      ['Das neue Gesetz tritt am 1. Januar in Kraft.', 'The new law comes into force on 1 January.'],
+      ['Die Firma stellt den Mitarbeitern Laptops zur Verfügung.', 'The company provides the staff with laptops.'],
+      ['Wir müssen bis morgen eine Entscheidung treffen.', 'We have to make a decision by tomorrow.'],
+      ['Ein Umzug kommt für uns nicht in Frage.', 'Moving is out of the question for us.'],
+    ],
+    quiz: [
+      { type: 'mc', q: 'Er hat seine Dankbarkeit zum Ausdruck ___.', options: ['gestellt', 'gebracht', 'genommen'], answer: 1, explain: 'zum Ausdruck bringen = express.' },
+      { type: 'fill', q: 'Können Sie mir bitte ___ geben, wenn die Unterlagen da sind?', answer: 'Bescheid', explain: 'Bescheid geben = let someone know.' },
+      { type: 'mc', q: 'Wir sollten auch andere Möglichkeiten in Betracht ___.', options: ['ziehen', 'nehmen', 'kommen'], answer: 0, explain: 'in Betracht ziehen = consider.' },
+      { type: 'mc', q: 'Das Thema steht morgen zur ___.', options: ['Verfügung', 'Diskussion', 'Frage'], answer: 1, explain: 'zur Diskussion stehen = to be discussed.' },
+    ],
+  },
+  {
+    id: 'subjective-modals', icon: '🕵️', title: 'Modal verbs for assumptions and claims',
+    intro: 'Modal verbs have a second, <b>subjective</b> meaning: the speaker estimates how likely something is, or reports a claim. For the past they combine with the <b>perfect infinitive</b> (participle + haben/sein).',
+    tables: [
+      { cap: 'Certainty scale', head: ['Modal', 'Certainty', 'Example', 'Meaning'], rows: [
+        ['<b>muss</b>', '≈ 90%', 'Er <b>muss</b> zu Hause sein, das Licht ist an.', 'He must be at home.'],
+        ['<b>dürfte</b>', '≈ 75%', 'Das <b>dürfte</b> kein Problem sein.', 'That probably won’t be a problem.'],
+        ['<b>wird (wohl)</b>', '≈ 70%', 'Sie <b>wird</b> wohl krank sein.', 'She’s probably ill.'],
+        ['<b>kann / könnte</b>', '≈ 50% / less', 'Das <b>könnte</b> stimmen.', 'That might be true.'],
+        ['<b>kann nicht</b>', '≈ 0%', 'Das <b>kann nicht</b> sein!', 'That can’t be.'],
+      ] },
+      { cap: 'Reported claims', head: ['Modal', 'Whose claim?', 'Example', 'Meaning'], rows: [
+        ['<b>sollen</b>', 'others say so (rumour, report)', 'Der Film <b>soll</b> sehr gut sein.', 'The film is said to be very good.'],
+        ['<b>wollen</b>', 'the subject claims it', 'Er <b>will</b> den Täter gesehen haben.', 'He claims to have seen the culprit.'],
+      ] },
+      { cap: 'Objective vs subjective in the past', head: ['Objective (obligation)', 'Subjective (assumption)'], rows: [
+        ['Er <b>hat</b> arbeiten <b>müssen</b>. (He had to work.)', 'Er <b>muss</b> gearbeitet <b>haben</b>. (He must have worked.)'],
+        ['Sie <b>hat</b> nicht kommen <b>können</b>. (She wasn’t able to come.)', 'Sie <b>kann</b> nicht gekommen <b>sein</b>. (She can’t have come.)'],
+      ] },
+    ],
+    points: [
+      'Subjective past = modal in the <b>present</b> + perfect infinitive: <i>Er <b>soll</b> reich <b>gewesen sein</b>.</i>',
+      '<b>dürfte</b> (Konjunktiv II) is the usual word for a well-founded estimate in news and business: <i>Die Kosten dürften steigen.</i>',
+      '<b>mögen</b> can mean concession: <i>Das <b>mag</b> sein, aber …</i> (That may be, but …)',
+    ],
+    examples: [
+      ['Sie muss den Termin vergessen haben.', 'She must have forgotten the appointment.'],
+      ['Der Politiker soll Steuern hinterzogen haben.', 'The politician is said to have evaded taxes.'],
+      ['Er will nichts davon gewusst haben.', 'He claims not to have known anything about it.'],
+      ['Bis Freitag dürfte alles fertig sein.', 'Everything should be ready by Friday.'],
+    ],
+    quiz: [
+      { type: 'mc', q: '“The restaurant is said to be excellent.”', options: ['Das Restaurant will ausgezeichnet sein.', 'Das Restaurant soll ausgezeichnet sein.', 'Das Restaurant muss ausgezeichnet sein.'], answer: 1, explain: 'sollen = others say so.' },
+      { type: 'mc', q: '„Er will den Unfall gesehen haben.“ means…', options: ['He wants to see the accident.', 'He claims to have seen the accident.'], answer: 1, explain: 'wollen + perfect infinitive = subjective: the subject claims it.' },
+      { type: 'fill', q: 'Das Fenster ist offen. Jemand ___ es geöffnet haben. (must have)', answer: 'muss', explain: 'Strong assumption about the past: muss + perfect infinitive.' },
+      { type: 'mc', q: '“She can’t have known that.”', options: ['Sie hat das nicht wissen können.', 'Sie kann das nicht gewusst haben.'], answer: 1, explain: 'Subjective (assumption): kann + perfect infinitive.' },
+    ],
+  },
+  {
+    id: 'connectors-c1', icon: '🪜', title: 'Advanced connectors for argumentation',
+    intro: 'Clear argumentation needs precise connectors. Pay attention to the type: <b>conjunction</b> (verb at the end), <b>adverb</b> (verb right after it in position 2) or <b>preposition</b> (+ noun).',
+    tables: [
+      { cap: 'Connectors by function', head: ['Function', 'Adverb (verb 2nd)', 'Conjunction (verb end)', 'Preposition'], rows: [
+        ['consequence', 'folglich, infolgedessen, somit, demzufolge, daher', 'sodass', 'infolge (+G)'],
+        ['concession', 'dennoch, trotzdem, nichtsdestotrotz, gleichwohl', 'obwohl, obgleich, wenngleich, auch wenn', 'trotz (+G), ungeachtet (+G)'],
+        ['contrast', 'hingegen, dagegen, jedoch, allerdings', 'während, wohingegen', 'im Gegensatz zu (+D)'],
+        ['condition', 'andernfalls, sonst, ansonsten', 'sofern, falls, vorausgesetzt, dass', 'im Falle (+G), bei (+D)'],
+        ['restriction', 'allerdings, freilich', 'insofern (als), soweit', '—'],
+        ['addition', 'darüber hinaus, zudem, ferner, außerdem', '—', 'neben (+D), zusätzlich zu'],
+        ['reason', 'nämlich (not first!), daher', 'da, zumal', 'aufgrund (+G), angesichts (+G)'],
+      ] },
+    ],
+    points: [
+      '<b>jedoch</b> and <b>allerdings</b> can stand in position 1 (verb follows) or in the middle field: <i>Er ist jedoch nicht gekommen.</i> <b>jedoch</b> can also act as a conjunction in position 0.',
+      '<b>zumal</b> = especially since (adds a reason that strengthens the argument).',
+      '<b>nämlich</b> explains a reason and never stands in position 1: <i>Ich bleibe zu Hause, ich bin <b>nämlich</b> krank.</i>',
+      '<b>da</b> is preferred over weil when the reason is already known; da-clauses often come first.',
+    ],
+    examples: [
+      ['Die Nachfrage ist gesunken; folglich wurden die Preise gesenkt.', 'Demand fell; consequently prices were cut.'],
+      ['Er hatte kaum Erfahrung, dennoch bekam er die Stelle.', 'He had little experience; nevertheless he got the job.'],
+      ['Ich komme gern mit, vorausgesetzt, dass ich rechtzeitig fertig bin.', 'I’ll gladly come, provided I finish in time.'],
+      ['Wir sollten das Angebot annehmen, zumal der Preis sehr günstig ist.', 'We should accept the offer, especially as the price is very good.'],
+    ],
+    quiz: [
+      { type: 'mc', q: 'Die Daten sind unvollständig, ___ ist die Studie kaum aussagekräftig.', options: ['sodass', 'infolgedessen', 'obwohl'], answer: 1, explain: 'Verb directly after the gap → adverb: infolgedessen.' },
+      { type: 'mc', q: 'Die Stadt ist teuer, das Land ___ ist günstig.', options: ['hingegen', 'wohingegen', 'trotzdem'], answer: 0, explain: 'hingegen can stand in the middle field to mark contrast.' },
+      { type: 'fill', q: 'Ich nehme das Angebot an, ___ die Bedingungen stimmen. (provided that)', answer: ['sofern', 'falls'], explain: 'sofern = provided that (verb at the end).' },
+      { type: 'mc', q: 'Which sentence is correct?', options: ['Nämlich bin ich krank.', 'Ich bin nämlich krank.'], answer: 1, explain: 'nämlich never stands in position 1.' },
+    ],
+  },
+  {
+    id: 'relative-advanced', icon: '🔍', title: 'Relative clauses with wer, was, wo(r)- and welch-',
+    intro: 'Beyond der/die/das, German has relative words that refer to whole sentences, indefinite persons or things.',
+    tables: [
+      { cap: 'Special relative words', head: ['Antecedent', 'Relative word', 'Example'], rows: [
+        ['nobody specific (“whoever”)', '<b>wer</b> …, (der) …', '<b>Wer</b> zu spät kommt, (<b>den</b>) bestraft das Leben.'],
+        ['alles, etwas, nichts, vieles, das, superlatives', '<b>was</b>', 'Das ist das Beste, <b>was</b> mir passiert ist.'],
+        ['the whole preceding clause', '<b>was</b>', 'Er kam pünktlich, <b>was</b> mich überraschte.'],
+        ['whole clause + preposition', '<b>wo(r)</b> + prep.', 'Er hat sich entschuldigt, <b>worüber</b> ich mich freue.'],
+        ['places, times', '<b>wo, wohin, woher</b>', 'Die Stadt, <b>wo</b> ich geboren bin …'],
+        ['formal / to avoid repetition', '<b>welcher, welche, welches</b>', 'Die Frage, <b>welche</b> gestellt wurde, …'],
+      ] },
+      { cap: 'wer … der: case of the correlate', head: ['Sentence', 'Note'], rows: [
+        ['<b>Wer</b> lügt, <b>dem</b> glaubt man nicht.', 'glauben + Dat. → dem'],
+        ['<b>Wen</b> ich einlade, <b>der</b> kommt auch.', 'einladen + Acc. → wen'],
+        ['<b>Wer</b> A sagt, muss auch B sagen.', 'same case (nom./nom.) → correlate omitted'],
+      ] },
+    ],
+    points: [
+      '<b>wer</b> takes the case required in its own clause; the correlate (der/den/dem) takes the case required in the main clause. If both are nominative, der is usually omitted.',
+      'After <b>das</b> as a pronoun (Das, was du sagst …) and neuter superlatives, use <b>was</b>; after a concrete noun, use das: <i>das Buch, <b>das</b> …</i>',
+      '<b>was</b> referring to a whole sentence is always neuter and singular.',
+    ],
+    examples: [
+      ['Wer viel liest, hat einen größeren Wortschatz.', 'Whoever reads a lot has a larger vocabulary.'],
+      ['Alles, was du brauchst, ist Geduld.', 'All you need is patience.'],
+      ['Sie hat die Prüfung bestanden, womit niemand gerechnet hatte.', 'She passed the exam, which nobody had expected.'],
+    ],
+    quiz: [
+      { type: 'fill', q: 'Er hat mir geholfen, ___ ich ihm sehr dankbar bin. (für)', answer: 'wofür', explain: 'Whole clause + preposition für → wofür.' },
+      { type: 'mc', q: 'Das Einzige, ___ zählt, ist das Ergebnis.', options: ['das', 'was', 'welches'], answer: 1, explain: 'After das Einzige (neuter nominalised adjective) → was.' },
+      { type: 'mc', q: 'Wer nicht hören will, ___ muss fühlen.', options: ['der', 'den', 'dem'], answer: 0, explain: 'Both clauses need the nominative → der (may be omitted).' },
+      { type: 'mc', q: 'Wer mir hilft, ___ helfe ich auch.', options: ['der', 'den', 'dem'], answer: 2, explain: 'helfen + dative in the main clause → dem.' },
+    ],
+  },
+  {
+    id: 'gender-meaning', icon: '🎭', title: 'Gender that changes meaning; gender-fair language',
+    intro: 'Some nouns exist with <b>two genders and two meanings</b>. At C1 you are also expected to understand and use <b>gender-fair language</b> (gendergerechte Sprache), common in media, universities and job ads.',
+    tables: [
+      { cap: 'Same word, different gender', head: ['Meaning 1', 'Meaning 2'], rows: [
+        ['<ma>der See</ma> – lake', '<fe>die See</fe> – sea'],
+        ['<ma>der Band</ma> – volume (book)', '<ne>das Band</ne> – ribbon / tape; <fe>die Band</fe> – (music) band'],
+        ['<ma>der Leiter</ma> – manager', '<fe>die Leiter</fe> – ladder'],
+        ['<ma>der Gehalt</ma> – content (e.g. Fettgehalt)', '<ne>das Gehalt</ne> – salary'],
+        ['<ma>der Teil</ma> – part (of a whole)', '<ne>das Teil</ne> – a (single) part / item'],
+        ['<ne>das Steuer</ne> – steering wheel', '<fe>die Steuer</fe> – tax'],
+        ['<ma>der Kiefer</ma> – jaw', '<fe>die Kiefer</fe> – pine tree'],
+        ['<ma>der Erbe</ma> – heir', '<ne>das Erbe</ne> – inheritance'],
+        ['<ma>der Moment</ma> – moment', '<ne>das Moment</ne> – factor, element'],
+        ['<ma>der Schild</ma> – shield', '<ne>das Schild</ne> – sign'],
+        ['<ma>der Verdienst</ma> – earnings', '<ne>das Verdienst</ne> – merit'],
+        ['<ma>der Tor</ma> – fool (literary)', '<ne>das Tor</ne> – gate; goal'],
+      ] },
+      { cap: 'Gender-fair forms', head: ['Form', 'Example', 'Note'], rows: [
+        ['pair form', 'Lehrerinnen und Lehrer', 'formal, widely accepted'],
+        ['participle / adjectival noun', 'die Studierenden, die Lehrenden, die Beschäftigten', 'neutral plural'],
+        ['neutral nouns', 'die Lehrkraft, das Personal, die Person, das Team', 'avoids the problem'],
+        ['gender star / colon / gap', 'Lehrer*innen, Lehrer:innen, Lehrer_innen', 'common in media; not in official spelling rules'],
+        ['Binnen-I', 'LehrerInnen', 'older, less common now'],
+      ] },
+    ],
+    points: [
+      'The <b>generic masculine</b> (die Lehrer = all teachers) is still grammatically standard, but many institutions avoid it.',
+      'Job ads in Germany usually add <b>(m/w/d)</b> – männlich, weiblich, divers: <i>Projektleiter (m/w/d)</i>.',
+      'Several official bodies (e.g. some state governments) ban the gender star in official documents; style guides differ — follow your context.',
+    ],
+    examples: [
+      ['Wir fahren im Sommer an den See.', 'We’re going to the lake in summer.'],
+      ['Er arbeitet als Leiter der Abteilung.', 'He works as head of the department.'],
+      ['Liebe Kolleginnen und Kollegen, …', 'Dear colleagues, …'],
+      ['Gesucht: Softwareentwickler (m/w/d)', 'Wanted: software developer (m/f/d)'],
+    ],
+    quiz: [
+      { type: 'mc', q: 'Wir sind in den Ferien an ___ Nordsee gefahren. (the sea)', options: ['den', 'die'], answer: 1, explain: 'die See = sea; die Nordsee.' },
+      { type: 'mc', q: 'Mein ___ ist leider nicht sehr hoch. (salary)', options: ['Gehalt', 'Gehalts'], answer: 0, explain: 'das Gehalt = salary; mein Gehalt (neuter nominative).' },
+      { type: 'mc', q: 'Which is a neutral form for “students”?', options: ['die Studenten', 'die Studierenden', 'die Studentinnen'], answer: 1, explain: 'Participle nouns like die Studierenden are gender-neutral.' },
+    ],
+  },
+  {
+    id: 'es-pronoun', icon: '🌫️', title: 'The many jobs of “es”; demonstrative pronouns',
+    intro: '<b>es</b> is not only “it”. It can be a dummy subject, a placeholder for a clause, or simply fill position 1. And demonstratives (der, dieser, derjenige, derselbe) add precision and emphasis.',
+    tables: [
+      { cap: 'Functions of es', head: ['Function', 'Example', 'Can it be dropped?'], rows: [
+        ['real pronoun (it)', 'Das Buch? <b>Es</b> liegt dort.', 'no'],
+        ['weather, time, impersonal verbs', '<b>Es</b> regnet. <b>Es</b> ist spät. <b>Es</b> gibt …', 'no'],
+        ['fixed expressions', 'Wie geht <b>es</b> dir? <b>Es</b> handelt sich um …', 'no'],
+        ['placeholder for a dass/zu-clause', '<b>Es</b> freut mich, dass du da bist.', 'yes if the clause comes first: Dass du da bist, freut mich.'],
+        ['position-1 filler (Vorfeld-es)', '<b>Es</b> kamen viele Gäste.', 'yes: Viele Gäste kamen.'],
+        ['impersonal passive filler', '<b>Es</b> wird getanzt.', 'yes: Heute wird getanzt.'],
+      ] },
+      { cap: 'Demonstrative pronouns', head: ['Pronoun', 'Use', 'Example'], rows: [
+        ['<b>der / die / das</b> (stressed)', 'emphatic “that one / him / her” (spoken)', 'Kennst du Tom? – Ja, <b>den</b> kenne ich gut.'],
+        ['<b>dieser / jener</b>', 'this / that (jener is formal)', '<b>Dieses</b> Jahr, nicht <b>jenes</b>.'],
+        ['<b>derjenige, diejenige</b>', 'the one (who) – before relative clauses', '<b>Diejenigen</b>, die fertig sind, dürfen gehen.'],
+        ['<b>derselbe, dieselbe</b>', 'the very same', 'Wir haben <b>denselben</b> Lehrer.'],
+        ['<b>solch-</b>', 'such', 'Bei <b>solchem</b> Wetter bleibe ich zu Hause.'],
+      ] },
+    ],
+    points: [
+      'The Vorfeld-es does not determine the verb: the verb agrees with the real subject — <i>Es <b>kamen</b> viele Gäste</i> (plural).',
+      'derjenige / derselbe: both parts decline — <b>den</b>selb<b>en</b>, <b>dem</b>jenig<b>en</b>.',
+      'Genitive demonstratives <b>dessen / deren</b> clarify reference: <i>Er traf seinen Freund und <b>dessen</b> Frau.</i> (the friend’s wife, not his own)',
+      '<b>derselbe</b> = the same one (identity); <b>der gleiche</b> = an identical one (similarity). In everyday speech they are often mixed.',
+    ],
+    examples: [
+      ['Es ist wichtig, regelmäßig Pausen zu machen.', 'It’s important to take regular breaks.'],
+      ['Es handelt sich um ein Missverständnis.', 'It’s a misunderstanding.'],
+      ['Anna kam mit ihrer Schwester und deren Mann.', 'Anna came with her sister and her sister’s husband.'],
+      ['Das ist derselbe Mann wie gestern.', 'That’s the same man as yesterday.'],
+    ],
+    quiz: [
+      { type: 'mc', q: 'Es ___ viele Menschen zur Demo.', options: ['kam', 'kamen'], answer: 1, explain: 'The real subject (viele Menschen) is plural → kamen.' },
+      { type: 'fill', q: 'Wir wohnen im ___ Haus. (derselbe, dative neuter)', answer: 'selben', explain: 'im = in dem → dem + selben → im selben Haus.' },
+      { type: 'mc', q: 'Dass er gekommen ist, freut ___.', options: ['es mich', 'mich'], answer: 1, explain: 'When the dass-clause comes first, the placeholder es disappears.' },
+    ],
+  },
+];

@@ -21,4 +21,4 @@ Then open http://127.0.0.1:8765.
 
 ## Content
 
-Course content lives in `js/content/`: one file per level (`a1.js` …), plus `extra-a1.js` … with each unit's key rules and model sentences, and `drill-a1.js` … with breakdowns, grammar drills and scenarios. App logic is in `js/app.js`.
+Course content lives in `js/content/`: one file per level (`a1.js` …), plus `extra-a1.js` … with each unit's key rules and model sentences, and `drill-a1.js` … with breakdowns, grammar drills and scenarios. `grammar-a1.js` … hold the per-level grammar reference (pronouns, noun gender, articles and cases, verb tables, adjective endings and more), with tables, rules, examples and a quiz per topic, shown at `#/grammar/<level>`. App logic is in `js/app.js`.

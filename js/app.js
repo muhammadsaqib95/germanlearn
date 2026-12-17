@@ -24,6 +24,9 @@
     u.scenario = d.scenario || null;
   }
 
+  /* Level grammar reference (pronouns, gender, cases, tenses…) from js/content/grammar-*.js */
+  const GRAMMAR = window.GRAMMAR || {};
+
   /* ---------- helpers ---------- */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -46,7 +49,7 @@
   /* ---------- progress ---------- */
   let state;
   try { state = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { state = {}; }
-  state.units ||= {}; state.xp ||= 0; state.streak ||= { count: 0, last: null };
+  state.units ||= {}; state.gram ||= {}; state.xp ||= 0; state.streak ||= { count: 0, last: null };
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} renderStats(); };
   const today = () => new Date().toISOString().slice(0, 10);
 
@@ -141,7 +144,13 @@
             <small>${p.done} / ${p.total} units · ${lvl.units.reduce((n, u) => n + u.vocab.length, 0)} words</small>
           </a>`;
         }).join('')}
-      </div>`;
+      </div>
+      <h2>Grammar reference</h2>
+      <p class="muted" style="margin-top:-6px">Complete grammar for each level: pronouns, der/die/das and noun gender, cases, articles, verb tables, adjective endings and more — with examples and a quiz for every topic.</p>
+      <div class="gram-levels">${LEVELS.filter((L) => GRAMMAR[L]).map((L) => `
+        <a class="card gram-level" href="#/grammar/${L}" style="--c:${COURSE[L]?.color || 'var(--brand)'}">
+          <div class="code">${L}</div><div><b>${GRAMMAR[L].length} topics</b><div class="muted small">${esc(GRAMMAR[L].slice(0, 3).map((t) => t.title.split(/[(:;]/)[0].trim()).join(' · '))} …</div></div>
+        </a>`).join('')}</div>`;
   }
 
   function level(L) {
@@ -152,7 +161,8 @@
       <div class="crumb"><a href="#/">Home</a> › ${L}</div>
       <div class="card levelhead" style="--c:${lvl.color}">
         <div class="row"><h1>${L} · ${esc(lvl.name)}</h1><span class="spacer"></span>
-          <a class="btn ghost small" href="#/rules/${L}">📖 Grammar rules</a>
+          ${GRAMMAR[L] ? `<a class="btn ghost small" href="#/grammar/${L}">📚 Grammar reference</a>` : ''}
+          <a class="btn ghost small" href="#/rules/${L}">📖 Key rules</a>
           <a class="btn small" style="background:${lvl.color}" href="#/review/${L}">Level review quiz</a></div>
         <div class="muted">${esc(lvl.desc)}</div>
         <div class="bar" style="margin:14px 0 4px;--c:${lvl.color}"><i style="width:${p.pct}%"></i></div>
@@ -403,6 +413,80 @@
     };
   }
 
+  /* ---------- grammar reference ---------- */
+  const lvlPick = (L, base) => `<nav class="lvlpick">${LEVELS.filter((x) => GRAMMAR[x]).map((x) => `<a href="#/${base}/${x}" class="${x === L ? 'on' : ''}" style="--c:${COURSE[x]?.color}">${x}</a>`).join('')}</nav>`;
+  const genderKey = `<div class="gkey"><span><ma>der</ma> masculine</span><span><fe>die</fe> feminine</span><span><ne>das</ne> neuter</span><span><pl>die</pl> plural</span></div>`;
+  const plain = (html) => String(html).replace(/<[^>]+>/g, ' ');
+  const gTable = (t) => `<div class="tablewrap"><table class="gtable">
+      ${t.cap ? `<caption>${t.cap}</caption>` : ''}
+      <thead><tr>${t.head.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${t.rows.map((r) => `<tr>${r.map((c, k) => `<td${k === 0 ? ' class="first"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+  function grammarIndex(L) {
+    const list = GRAMMAR[L];
+    if (!list) return notFound();
+    const color = COURSE[L]?.color || 'var(--brand)';
+    app.innerHTML = `
+      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Grammar reference</div>
+      <div class="row"><h1>${L} · Grammar reference</h1><span class="spacer"></span>${lvlPick(L, 'grammar')}</div>
+      <p class="muted">Every grammar topic of ${L} with full tables, rules, examples and a quiz. Colours show gender everywhere: ${genderKey}</p>
+      <input class="answer" id="gq" placeholder="Search grammar, e.g. pronouns, dative, Perfekt, adjective endings…" style="margin-bottom:16px">
+      <div class="gtopics" style="--c:${color}">${list.map((t, i) => {
+        const best = state.gram[`${L}/${t.id}`];
+        return `<a class="card gtopic" href="#/grammar/${L}/${t.id}" data-text="${esc(norm(plain([t.title, t.intro, ...(t.points || []), ...t.tables.flatMap((x) => [x.cap, ...x.head, ...x.rows.flat()])].join(' '))))}">
+          <div class="gi">${t.icon || '📘'}</div>
+          <div><div class="t">${i + 1}. ${esc(t.title)}</div><div class="s">${t.tables.length} table${t.tables.length > 1 ? 's' : ''} · ${(t.examples || []).length} examples · ${(t.quiz || []).length}-question quiz</div></div>
+          <span class="spacer"></span>${best != null ? `<span class="badge ${best >= PASS ? 'done' : ''}">${best >= PASS ? '✓ ' : ''}${best}%</span>` : ''}
+        </a>`;
+      }).join('')}</div>
+      <div class="empty" id="gnone" hidden>No topic matches your search.</div>`;
+    const q = app.querySelector('#gq');
+    q.oninput = () => {
+      const t = norm(q.value);
+      let any = false;
+      app.querySelectorAll('.gtopic').forEach((c) => { const m = !t || c.dataset.text.includes(t); c.hidden = !m; if (m) any = true; });
+      app.querySelector('#gnone').hidden = any;
+    };
+  }
+
+  function grammarTopic(L, id) {
+    const list = GRAMMAR[L];
+    const i = list ? list.findIndex((t) => t.id === id) : -1;
+    if (i < 0) return notFound();
+    const t = list[i], prev = list[i - 1], next = list[i + 1];
+    const color = COURSE[L]?.color || 'var(--brand)';
+    const key = `${L}/${t.id}`;
+    app.innerHTML = `
+      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › <a href="#/grammar/${L}">Grammar reference</a> › ${esc(t.title)}</div>
+      <div class="gpage" style="--c:${color}">
+        <div class="row"><h1>${t.icon || '📘'} ${esc(t.title)}</h1><span class="spacer"></span><span class="badge">${L} · topic ${i + 1} of ${list.length}</span></div>
+        <div class="card gintro">${t.intro}${/<(ma|fe|ne|pl)>/.test(JSON.stringify(t)) ? genderKey : ''}</div>
+        ${t.tables.map(gTable).join('')}
+        ${t.points?.length ? `<div class="card rulebox"><h2 style="margin:0">📌 Rules to remember</h2><ol class="rules">${t.points.map((p) => `<li>${p}</li>`).join('')}</ol></div>` : ''}
+        ${t.examples?.length ? `<div class="card gex"><div class="row"><h2 style="margin:0">💬 Examples</h2><span class="spacer"></span><button class="btn ghost small" id="playall">▶ Play all</button></div>
+          <ul>${t.examples.map(([de, en]) => `<li><div class="row"><span class="de">${esc(de)}</span>${sayBtn(de)}</div><div class="en">${esc(en)}</div></li>`).join('')}</ul></div>` : ''}
+        <section id="gquiz">${t.quiz?.length ? `<div class="card drillcta"><div><b>🎯 Check yourself</b><div class="muted">${t.quiz.length} questions on this topic, each with an explanation.</div></div><span class="spacer"></span><button class="btn" id="startq">Start quiz</button></div>` : ''}</section>
+        <div class="row gnav">
+          ${prev ? `<a class="btn ghost" href="#/grammar/${L}/${prev.id}">← ${esc(prev.title.split(/[(:;]/)[0].trim())}</a>` : `<a class="btn ghost" href="#/grammar/${L}">← All ${L} topics</a>`}
+          <span class="spacer"></span>
+          ${next ? `<a class="btn" href="#/grammar/${L}/${next.id}">${esc(next.title.split(/[(:;]/)[0].trim())} →</a>` : (LEVELS[LEVELS.indexOf(L) + 1] && GRAMMAR[LEVELS[LEVELS.indexOf(L) + 1]] ? `<a class="btn" href="#/grammar/${LEVELS[LEVELS.indexOf(L) + 1]}">Next level: ${LEVELS[LEVELS.indexOf(L) + 1]} grammar →</a>` : '')}
+        </div>
+      </div>`;
+    app.querySelector('#playall')?.addEventListener('click', () => speakAll(t.examples.map(([de]) => de)));
+    const start = app.querySelector('#startq');
+    if (start) start.onclick = () => {
+      const pane = app.querySelector('#gquiz');
+      runExercises(pane, t.quiz, {
+        onFinish: (c, n) => { addXP(c * 5); state.gram[key] = Math.max(state.gram[key] || 0, Math.round((c / n) * 100)); save(); },
+        onExit: () => grammarTopic(L, id),
+        exitLabel: 'Back to the topic',
+        passText: 'Topic mastered ✓',
+        ...(next ? { nextHref: `#/grammar/${L}/${next.id}`, nextLabel: 'Next topic →' } : {}),
+      });
+      pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+
   function practicePane(pane, u) {
     const best = state.units[u.id]?.best;
     pane.innerHTML = `
@@ -612,7 +696,7 @@
     const finish = () => {
       const pct = list.length ? Math.round((correct / list.length) * 100) : 0;
       opts.onFinish?.(correct, list.length);
-      const msg = pct === 100 ? 'Perfekt! 🏆' : pct >= PASS ? 'Sehr gut! Unit passed ✓' : pct >= 40 ? 'Nicht schlecht – keep practising!' : 'Weiter üben – review the lesson and try again.';
+      const msg = pct === 100 ? 'Perfekt! 🏆' : pct >= PASS ? `Sehr gut! ${opts.passText || 'Unit passed ✓'}` : pct >= 40 ? 'Nicht schlecht – keep practising!' : 'Weiter üben – review the lesson and try again.';
       pane.innerHTML = `
         <div class="card ex-box result">
           <div class="muted">Your score</div>
@@ -653,6 +737,7 @@
     else if (parts[0] === 'unit') unitView(parts[1], parts[2]);
     else if (parts[0] === 'review') review(parts[1]);
     else if (parts[0] === 'rules') rulesRef(parts[1]);
+    else if (parts[0] === 'grammar') parts[2] ? grammarTopic(parts[1], parts[2]) : grammarIndex(parts[1] || 'A1');
     else notFound();
   }
   window.addEventListener('hashchange', route);
