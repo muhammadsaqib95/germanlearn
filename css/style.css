@@ -220,3 +220,27 @@ input.answer.wrong { border-color: var(--bad); background: var(--bad-bg); }
 .sent .en { color: var(--muted); padding-left: 36px; }
 .sent .note { font-size: .88rem; padding-left: 36px; color: var(--muted); }
 .hide-en .sent .en:not(.shown) { filter: blur(6px); cursor: pointer; user-select: none; }
+
+/* sentence breakdown */
+.bd { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+.bd-de { font-size: 1.2rem; font-weight: 800; }
+.bd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+.bd-chip { border-radius: 10px; padding: 6px 10px; border: 2px solid var(--k); background: color-mix(in srgb, var(--k) 12%, transparent); }
+.bd-chip .t { font-weight: 700; }
+.bd-chip .r { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.bd-chip.c0 { --k: #2f8fd6; } .bd-chip.c1 { --k: #e07b24; } .bd-chip.c2 { --k: #2f9e6e; }
+.bd-chip.c3 { --k: #7a5af5; } .bd-chip.c4 { --k: #d6456a; } .bd-chip.c5 { --k: #8a8f98; }
+.bd-notes { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.bd-why { background: var(--bg); border-left: 4px solid var(--c, var(--brand)); padding: 10px 14px; border-radius: 8px; }
+.drillcta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; border-left: 4px solid var(--c, var(--brand)); }
+
+/* scenario */
+.scene .setting { background: var(--bg); padding: 10px 14px; border-radius: 8px; margin: 12px 0 16px; }
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 82%; }
+.msg.me { align-self: flex-end; text-align: right; }
+.msg .who { font-size: .78rem; font-weight: 700; color: var(--muted); margin: 0 6px 2px; }
+.msg .bubble { display: inline-block; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; }
+.msg.me .bubble { background: color-mix(in srgb, var(--c, var(--brand)) 15%, var(--card)); border-color: var(--c, var(--brand)); }
+.msg .bubble .en { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.chat.hide-en .en:not(.shown) { filter: blur(6px); cursor: pointer; user-select: none; }
