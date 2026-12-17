@@ -1,0 +1,20 @@
+# Sprachweg – Learn German A1 to C2
+
+A self-contained web app for learning German across all six CEFR levels (A1–C2).
+
+- 36 units (6 per level), 500+ words with audio pronunciation
+- Grammar lessons, interactive exercises (multiple choice, gap fill, sentence building, matching, dictation, translation) and reading texts
+- Flashcards, vocabulary quizzes, level review quizzes, XP and streaks
+- Progress is saved in the browser (localStorage)
+
+## Run
+
+```bash
+python3 -m http.server 8765
+```
+
+Then open http://127.0.0.1:8765.
+
+## Content
+
+Course content lives in `js/content/` (one file per level). App logic is in `js/app.js`.

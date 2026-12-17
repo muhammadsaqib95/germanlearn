@@ -1,0 +1,490 @@
+/* Sprachweg – German course A1–C2. Vanilla JS, hash routing, progress in localStorage. */
+(() => {
+  const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const COURSE = window.COURSE || {};
+  const STORE = 'sprachweg-progress-v1';
+  const PASS = 70; // % needed to mark a unit complete
+  const app = document.getElementById('app');
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const norm = (s) => String(s).toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[.,!?;:"„“”'’‚‘«»()\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  const accepts = (input, answer) => (Array.isArray(answer) ? answer : [answer]).some((a) => norm(a) === norm(input));
+  const first = (answer) => (Array.isArray(answer) ? answer[0] : answer);
+
+  function findUnit(id) {
+    for (const L of LEVELS) {
+      const lvl = COURSE[L];
+      if (!lvl) continue;
+      const u = lvl.units.find((x) => x.id === id);
+      if (u) return { level: lvl, unit: u };
+    }
+    return null;
+  }
+
+  /* ---------- progress ---------- */
+  let state;
+  try { state = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { state = {}; }
+  state.units ||= {}; state.xp ||= 0; state.streak ||= { count: 0, last: null };
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} renderStats(); };
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  function touchStreak() {
+    const t = today();
+    if (state.streak.last === t) return;
+    const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    state.streak.count = state.streak.last === y ? state.streak.count + 1 : 1;
+    state.streak.last = t;
+  }
+  function addXP(n) { state.xp += n; touchStreak(); save(); }
+  function recordScore(unitId, pct) {
+    const u = (state.units[unitId] ||= {});
+    u.best = Math.max(u.best || 0, pct);
+    if (pct >= PASS) u.done = true;
+    save();
+  }
+  function renderStats() {
+    const s = state.streak;
+    const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    const live = s.last === today() || s.last === y ? s.count : 0;
+    document.getElementById('streak').textContent = live;
+    document.getElementById('xp').textContent = state.xp;
+  }
+  function levelProgress(lvl) {
+    const done = lvl.units.filter((u) => state.units[u.id]?.done).length;
+    return { done, total: lvl.units.length, pct: Math.round((done / lvl.units.length) * 100) };
+  }
+
+  /* ---------- speech ---------- */
+  let deVoice = null;
+  function pickVoice() {
+    const vs = window.speechSynthesis?.getVoices() || [];
+    deVoice = vs.find((v) => v.lang === 'de-DE' && /google|anna|helena|katja|petra/i.test(v.name)) || vs.find((v) => v.lang?.startsWith('de')) || null;
+  }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speak(text, rate = 0.9) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE'; u.rate = rate;
+    if (deVoice) u.voice = deVoice;
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-say]');
+    if (b) { e.preventDefault(); e.stopPropagation(); speak(b.dataset.say); }
+  });
+  const sayBtn = (t) => `<button class="say" data-say="${esc(t)}" title="Listen">🔊</button>`;
+
+  /* ---------- views ---------- */
+  function home() {
+    const allUnits = LEVELS.flatMap((L) => COURSE[L]?.units || []);
+    const doneCount = allUnits.filter((u) => state.units[u.id]?.done).length;
+    const next = allUnits.find((u) => !state.units[u.id]?.done);
+    const nextInfo = next && findUnit(next.id);
+    app.innerHTML = `
+      <section class="hero">
+        <div>
+          <h1>Learn German, step by step.</h1>
+          <p>A complete path through all six CEFR levels — from your first <i>„Hallo!“</i> to near-native mastery.
+          Every unit has vocabulary with audio, a grammar lesson, interactive exercises and a reading text.</p>
+          ${next ? `<a class="btn" href="#/unit/${next.id}/vocab">${doneCount ? 'Continue' : 'Start'}: ${esc(nextInfo.level.id)} · ${esc(next.title)} →</a>` : '<b>🎉 You completed every unit. Herzlichen Glückwunsch!</b>'}
+        </div>
+        <div class="card">
+          <h3>Your progress</h3>
+          <div class="row"><span>${doneCount} / ${allUnits.length} units completed</span></div>
+          <div class="bar" style="margin:10px 0 14px"><i style="width:${allUnits.length ? (doneCount / allUnits.length) * 100 : 0}%"></i></div>
+          <div class="muted" style="font-size:.92rem">Score ${PASS}% or more in a unit's exercises to complete it.</div>
+        </div>
+      </section>
+      <h2>Choose your level</h2>
+      <div class="levels">
+        ${LEVELS.filter((L) => COURSE[L]).map((L) => {
+          const lvl = COURSE[L]; const p = levelProgress(lvl);
+          return `<a class="card level" href="#/level/${L}" style="--c:${lvl.color}">
+            <div class="code">${L}</div>
+            <div class="name">${esc(lvl.name)}</div>
+            <p>${esc(lvl.desc)}</p>
+            <div class="bar" style="--c:${lvl.color}"><i style="width:${p.pct}%"></i></div>
+            <small>${p.done} / ${p.total} units · ${lvl.units.reduce((n, u) => n + u.vocab.length, 0)} words</small>
+          </a>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function level(L) {
+    const lvl = COURSE[L];
+    if (!lvl) return notFound();
+    const p = levelProgress(lvl);
+    app.innerHTML = `
+      <div class="crumb"><a href="#/">Home</a> › ${L}</div>
+      <div class="card levelhead" style="--c:${lvl.color}">
+        <div class="row"><h1>${L} · ${esc(lvl.name)}</h1><span class="spacer"></span>
+          <a class="btn small" style="background:${lvl.color}" href="#/review/${L}">Level review quiz</a></div>
+        <div class="muted">${esc(lvl.desc)}</div>
+        <div class="bar" style="margin:14px 0 4px;--c:${lvl.color}"><i style="width:${p.pct}%"></i></div>
+        <small class="muted">${p.done} of ${p.total} units completed</small>
+        ${lvl.cando ? `<h3>At the end of ${L} you can…</h3><ul class="cando">${lvl.cando.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+      </div>
+      <div class="units">
+        ${lvl.units.map((u, i) => {
+          const s = state.units[u.id];
+          const badge = s?.done ? `<span class="badge done">✓ ${s.best}%</span>` : s?.best != null ? `<span class="badge">Best ${s.best}%</span>` : `<span class="badge">New</span>`;
+          return `<a class="card unit" href="#/unit/${u.id}/vocab" style="--c:${lvl.color}">
+            <div class="icon">${u.icon || '📘'}</div>
+            <div><div class="t">Unit ${i + 1}: ${esc(u.title)}</div><div class="s">${esc(u.topic || '')}${u.grammar ? ' · Grammar: ' + esc(u.grammar.title) : ''}</div></div>
+            <span class="spacer"></span>${badge}
+          </a>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function unitView(id, tab = 'vocab') {
+    const f = findUnit(id);
+    if (!f) return notFound();
+    const { level: lvl, unit: u } = f;
+    const idx = lvl.units.indexOf(u);
+    const tabs = [['vocab', 'Wortschatz · Vocabulary'], ['grammar', 'Grammatik · Grammar'], ['practice', 'Übungen · Practice'], ['reading', 'Lesen · Reading']];
+    app.innerHTML = `
+      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${lvl.id}">${lvl.id}</a> › Unit ${idx + 1}</div>
+      <div class="row"><span style="font-size:2.2rem">${u.icon || '📘'}</span><div><h1>${esc(u.title)}</h1><div class="muted">${esc(u.topic || '')}</div></div></div>
+      <nav class="tabs" style="--c:${lvl.color}">
+        ${tabs.map(([k, label]) => `<a href="#/unit/${id}/${k}" class="${k === tab ? 'on' : ''}">${label}</a>`).join('')}
+      </nav>
+      <section id="pane" style="--c:${lvl.color}"></section>`;
+    const pane = document.getElementById('pane');
+    ({ vocab: vocabPane, grammar: grammarPane, practice: practicePane, reading: readingPane }[tab] || vocabPane)(pane, u, lvl);
+  }
+
+  function vocabPane(pane, u) {
+    let mode = 'list';
+    const draw = () => {
+      if (mode === 'list') {
+        pane.innerHTML = `
+          <div class="row" style="margin-bottom:14px"><span class="muted">${u.vocab.length} words · tap 🔊 to hear the pronunciation</span><span class="spacer"></span>
+            <button class="btn ghost small" id="fc">🃏 Flashcards</button><button class="btn small" id="quiz">Test yourself</button></div>
+          <div class="vocab">${u.vocab.map((w) => `
+            <div class="card word">
+              <div class="row"><span class="de">${esc(w.de)}</span><span class="spacer"></span>${sayBtn(w.de)}</div>
+              <span class="en">${esc(w.en)}</span>
+              ${w.ex ? `<span class="ex">${esc(w.ex)} ${sayBtn(w.ex)}</span>` : ''}
+            </div>`).join('')}</div>`;
+        pane.querySelector('#fc').onclick = () => { mode = 'cards'; draw(); };
+        pane.querySelector('#quiz').onclick = () => { mode = 'quiz'; draw(); };
+      } else if (mode === 'cards') {
+        const deck = shuffle(u.vocab); let i = 0;
+        const card = () => {
+          const w = deck[i];
+          pane.innerHTML = `
+            <div class="flash-wrap">
+              <div class="muted">Card ${i + 1} of ${deck.length} · click the card to flip</div>
+              <div class="flash" id="flash"><div class="inner">
+                <div class="face"><div class="big">${esc(w.de)}</div><div style="margin-top:10px">${sayBtn(w.de)}</div></div>
+                <div class="face back"><div class="big" style="font-size:1.4rem">${esc(w.en)}</div>${w.ex ? `<div class="muted" style="margin-top:10px;font-style:italic">${esc(w.ex)}</div>` : ''}</div>
+              </div></div>
+              <div class="row"><button class="btn ghost small" id="prev" ${i === 0 ? 'disabled' : ''}>← Back</button>
+                <button class="btn small" id="next">${i === deck.length - 1 ? 'Finish' : 'Next →'}</button>
+                <button class="btn ghost small" id="list">Word list</button></div>
+            </div>`;
+          pane.querySelector('#flash').onclick = (e) => { if (!e.target.closest('[data-say]')) e.currentTarget.classList.toggle('flipped'); };
+          pane.querySelector('#prev').onclick = () => { i--; card(); };
+          pane.querySelector('#next').onclick = () => { if (i < deck.length - 1) { i++; card(); } else { mode = 'list'; draw(); } };
+          pane.querySelector('#list').onclick = () => { mode = 'list'; draw(); };
+          speak(w.de);
+        };
+        card();
+      } else {
+        const qs = vocabQuiz(u.vocab, 8);
+        runExercises(pane, qs, {
+          onFinish: (c, t) => addXP(c * 5),
+          onExit: () => { mode = 'list'; draw(); },
+          exitLabel: 'Back to word list',
+        });
+      }
+    };
+    draw();
+  }
+
+  function vocabQuiz(vocab, n) {
+    return shuffle(vocab).slice(0, n).map((w, k) => {
+      const others = shuffle(vocab.filter((x) => x !== w)).slice(0, 3);
+      const deToEn = k % 2 === 0;
+      const opts = shuffle([w, ...others]);
+      return {
+        type: 'mc',
+        q: deToEn ? `What does „${w.de}“ mean?` : `How do you say “${w.en}” in German?`,
+        options: opts.map((o) => (deToEn ? o.en : o.de)),
+        answer: opts.indexOf(w),
+        say: w.de,
+      };
+    });
+  }
+
+  function grammarPane(pane, u) {
+    if (!u.grammar) { pane.innerHTML = '<div class="empty">No grammar lesson in this unit.</div>'; return; }
+    pane.innerHTML = `
+      <div class="card grammar"><h2>${esc(u.grammar.title)}</h2>${u.grammar.html}</div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end"><a class="btn" href="#/unit/${u.id}/practice">Practise it →</a></div>`;
+    pane.querySelectorAll('.grammar .ex').forEach((el) => {
+      el.insertAdjacentHTML('beforeend', ' ' + sayBtn(el.textContent.trim()));
+    });
+  }
+
+  function practicePane(pane, u) {
+    const best = state.units[u.id]?.best;
+    pane.innerHTML = `
+      <div class="card ex-box" style="text-align:center">
+        <h2>Übungen</h2>
+        <p class="muted">${u.exercises.length} exercises: multiple choice, gap fills, sentence building, matching and listening.
+        ${best != null ? `<br>Your best score: <b>${best}%</b>` : ''}</p>
+        <button class="btn" id="go">Start exercises</button>
+      </div>`;
+    pane.querySelector('#go').onclick = () => runExercises(pane, u.exercises, {
+      onFinish: (c, t) => { addXP(c * 10); recordScore(u.id, Math.round((c / t) * 100)); },
+      onExit: () => practicePane(pane, u),
+      exitLabel: 'Done',
+      nextHref: `#/unit/${u.id}/reading`,
+      nextLabel: 'Continue to reading →',
+    });
+  }
+
+  function readingPane(pane, u) {
+    const r = u.reading;
+    if (!r) { pane.innerHTML = '<div class="empty">No reading text in this unit.</div>'; return; }
+    const paras = r.text.split(/\n\s*\n/).map((p) => `<p>${esc(p.trim())}</p>`).join('');
+    pane.innerHTML = `
+      <div class="card reading">
+        <div class="row"><h2 style="margin:0">${esc(r.title)}</h2><span class="spacer"></span>
+          <button class="btn ghost small" id="listen">🔊 Listen</button><button class="btn ghost small" id="stop">■ Stop</button></div>
+        <div class="text" style="margin-top:14px">${paras}</div>
+        ${r.glossary ? `<details style="margin-top:6px"><summary class="muted">Glossary</summary><ul>${r.glossary.map(([a, b]) => `<li><b>${esc(a)}</b> – ${esc(b)}</li>`).join('')}</ul></details>` : ''}
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Leseverständnis · Comprehension</h2>
+        <div class="qs">${r.questions.map((q, i) => `
+          <div data-q="${i}"><div class="q">${i + 1}. ${esc(q.q)}</div>
+          <div class="opts">${q.options.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>
+        <div id="rres" class="feedback"></div>
+      </div>`;
+    pane.querySelector('#listen').onclick = () => speak(r.text, 0.85);
+    pane.querySelector('#stop').onclick = () => speechSynthesis?.cancel();
+    let answered = 0, correct = 0;
+    pane.querySelectorAll('[data-q]').forEach((box) => {
+      const q = r.questions[+box.dataset.q];
+      box.querySelectorAll('.opt').forEach((b) => {
+        b.onclick = () => {
+          const j = +b.dataset.j;
+          box.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.j === q.answer) x.classList.add('right'); });
+          if (j === q.answer) correct++; else b.classList.add('wrong');
+          answered++;
+          if (answered === r.questions.length) {
+            const fb = pane.querySelector('#rres');
+            fb.className = 'feedback show ' + (correct === answered ? 'ok' : 'no');
+            fb.innerHTML = `${correct} of ${answered} correct. ${correct === answered ? 'Ausgezeichnet! 🎉' : 'Read the text again and try once more.'}
+              <div class="row" style="margin-top:10px"><button class="btn small" id="again">Try again</button>
+              <a class="btn ghost small" href="#/level/${findUnit(u.id).level.id}">Back to level</a></div>`;
+            fb.querySelector('#again').onclick = () => readingPane(pane, u);
+            addXP(correct * 5);
+          }
+        };
+      });
+    });
+  }
+
+  function review(L) {
+    const lvl = COURSE[L];
+    if (!lvl) return notFound();
+    const pool = lvl.units.flatMap((u) => u.exercises.filter((e) => e.type !== 'match'));
+    const vocab = lvl.units.flatMap((u) => u.vocab);
+    const qs = shuffle([...shuffle(pool).slice(0, 10), ...vocabQuiz(vocab, 5)]);
+    app.innerHTML = `
+      <div class="crumb"><a href="#/">Home</a> › <a href="#/level/${L}">${L}</a> › Review</div>
+      <h1>${L} Level review</h1><p class="muted">15 mixed questions from every unit of ${L}.</p>
+      <section id="pane" style="--c:${lvl.color}"></section>`;
+    runExercises(document.getElementById('pane'), qs, {
+      onFinish: (c) => addXP(c * 10),
+      onExit: () => { location.hash = `#/level/${L}`; },
+      exitLabel: 'Back to level',
+    });
+  }
+
+  function notFound() {
+    app.innerHTML = `<div class="empty"><h2>Page not found</h2><a class="btn" href="#/">Go home</a></div>`;
+  }
+
+  /* ---------- exercise runner ---------- */
+  const TYPE_LABEL = { mc: 'Choose the right answer', fill: 'Fill in the gap', order: 'Build the sentence', match: 'Match the pairs', listen: 'Listen and write', translate: 'Translate' };
+
+  function runExercises(pane, list, opts = {}) {
+    let i = 0, correct = 0;
+    const mistakes = [];
+
+    const step = () => {
+      if (i >= list.length) return finish();
+      const ex = list[i];
+      pane.innerHTML = `
+        <div class="card ex-box">
+          <div class="ex-progress"><span>${i + 1} / ${list.length}</span><div class="bar"><i style="width:${(i / list.length) * 100}%"></i></div><span>✓ ${correct}</span></div>
+          <div class="ex-type">${TYPE_LABEL[ex.type] || 'Exercise'}</div>
+          <div id="body"></div>
+          <div class="feedback" id="fb"></div>
+          <div class="ex-actions"><button class="btn ghost" id="skip">Skip</button><button class="btn" id="check" disabled>Check</button><button class="btn" id="next" style="display:none">Next →</button></div>
+        </div>`;
+      const body = pane.querySelector('#body');
+      const checkBtn = pane.querySelector('#check');
+      const nextBtn = pane.querySelector('#next');
+      const skipBtn = pane.querySelector('#skip');
+      let done = false;
+
+      const resolve = (ok, shown) => {
+        if (done) return; done = true;
+        if (ok) correct++; else mistakes.push({ ex, shown });
+        const fb = pane.querySelector('#fb');
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'no');
+        fb.innerHTML = (ok ? '✓ Richtig!' : `✗ Correct answer: <b>${esc(shown)}</b>`) + (ex.explain ? `<div class="expl">${esc(ex.explain)}</div>` : '');
+        checkBtn.style.display = 'none'; skipBtn.style.display = 'none'; nextBtn.style.display = '';
+        nextBtn.focus();
+        if (ex.say && ok) speak(ex.say);
+      };
+      nextBtn.onclick = () => { i++; step(); };
+      skipBtn.onclick = () => resolve(false, answerText(ex));
+
+      if (ex.type === 'mc') {
+        body.innerHTML = `<div class="ex-q">${esc(ex.q)}</div><div class="opts">${ex.options.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+        checkBtn.style.display = 'none';
+        body.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
+          body.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (+x.dataset.j === ex.answer) x.classList.add('right'); });
+          const ok = +b.dataset.j === ex.answer;
+          if (!ok) b.classList.add('wrong');
+          resolve(ok, ex.options[ex.answer]);
+        });
+      } else if (ex.type === 'fill' || ex.type === 'translate' || ex.type === 'listen') {
+        const isListen = ex.type === 'listen';
+        const prompt = isListen
+          ? `<button class="play" id="play" title="Play">▶</button><div class="muted" style="text-align:center;margin-bottom:12px">Press play, then type exactly what you hear. <a href="#" id="slow">Play slowly</a></div>`
+          : `<div class="ex-q">${esc(ex.q).replace(/_{2,}/g, '<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>')}</div>`;
+        body.innerHTML = `${prompt}
+          ${ex.hint ? `<div class="muted" style="margin:-8px 0 12px">Hint: ${esc(ex.hint)}</div>` : ''}
+          <input class="answer" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${isListen ? 'Type the sentence…' : 'Type your answer…'}">
+          <div class="umlauts">${['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'].map((c) => `<button data-c="${c}">${c}</button>`).join('')}</div>`;
+        const input = body.querySelector('#ans');
+        if (isListen) {
+          body.querySelector('#play').onclick = () => speak(ex.say, 0.85);
+          body.querySelector('#slow').onclick = (e) => { e.preventDefault(); speak(ex.say, 0.6); };
+          setTimeout(() => speak(ex.say, 0.85), 300);
+        }
+        body.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
+          const s = input.selectionStart ?? input.value.length;
+          input.value = input.value.slice(0, s) + b.dataset.c + input.value.slice(input.selectionEnd ?? s);
+          input.focus(); input.selectionStart = input.selectionEnd = s + 1; checkBtn.disabled = !input.value.trim();
+        });
+        input.oninput = () => { checkBtn.disabled = !input.value.trim(); };
+        const check = () => {
+          if (done || !input.value.trim()) return;
+          const ans = isListen ? ex.say : ex.answer;
+          const ok = accepts(input.value, ans);
+          input.classList.add(ok ? 'right' : 'wrong'); input.disabled = true;
+          resolve(ok, first(ans));
+        };
+        checkBtn.onclick = check;
+        input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); done ? nextBtn.click() : check(); } };
+        input.focus();
+      } else if (ex.type === 'order') {
+        const words = ex.answer.replace(/[.!?]$/, '').split(/\s+/);
+        const pool = shuffle(words.map((w, k) => ({ w, k })));
+        const picked = [];
+        body.innerHTML = `<div class="ex-q">${esc(ex.q || 'Put the words in the right order.')}</div><div class="chips target" id="tgt"></div><div class="chips" id="src"></div>`;
+        const tgt = body.querySelector('#tgt'), src = body.querySelector('#src');
+        const draw = () => {
+          tgt.innerHTML = picked.map((p, n) => `<button class="chip" data-n="${n}">${esc(p.w)}</button>`).join('');
+          src.innerHTML = pool.filter((p) => !picked.includes(p)).map((p) => `<button class="chip" data-k="${p.k}">${esc(p.w)}</button>`).join('');
+          tgt.querySelectorAll('.chip').forEach((b) => b.onclick = () => { if (done) return; picked.splice(+b.dataset.n, 1); draw(); });
+          src.querySelectorAll('.chip').forEach((b) => b.onclick = () => { if (done) return; picked.push(pool.find((p) => p.k === +b.dataset.k)); draw(); });
+          checkBtn.disabled = picked.length !== words.length;
+        };
+        draw();
+        checkBtn.onclick = () => {
+          const said = picked.map((p) => p.w).join(' ');
+          resolve(accepts(said, [ex.answer, ...(ex.alt || [])]), ex.answer);
+        };
+      } else if (ex.type === 'match') {
+        const left = shuffle(ex.pairs.map((p, k) => ({ t: p[0], k })));
+        const right = shuffle(ex.pairs.map((p, k) => ({ t: p[1], k })));
+        let sel = null, errors = 0, matched = 0;
+        body.innerHTML = `<div class="ex-q">${esc(ex.q || 'Match the pairs.')}</div>
+          <div class="match"><div class="col">${left.map((x) => `<button class="mi" data-side="l" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div>
+          <div class="col">${right.map((x) => `<button class="mi" data-side="r" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div></div>`;
+        checkBtn.style.display = 'none';
+        body.querySelectorAll('.mi').forEach((b) => b.onclick = () => {
+          if (b.classList.contains('done')) return;
+          if (!sel || sel.dataset.side === b.dataset.side) {
+            body.querySelectorAll('.mi.sel').forEach((x) => x.classList.remove('sel'));
+            sel = b; b.classList.add('sel');
+            if (b.dataset.side === 'l') speak(b.textContent);
+            return;
+          }
+          if (sel.dataset.k === b.dataset.k) {
+            sel.className = 'mi done'; b.className = 'mi done'; matched++;
+            if (matched === ex.pairs.length) resolve(errors <= 1, ex.pairs.map((p) => `${p[0]} = ${p[1]}`).join(' · '));
+          } else {
+            errors++;
+            const a = sel; a.classList.add('err'); b.classList.add('err');
+            setTimeout(() => { a.classList.remove('err', 'sel'); b.classList.remove('err'); }, 500);
+          }
+          sel = null;
+        });
+      }
+    };
+
+    const finish = () => {
+      const pct = list.length ? Math.round((correct / list.length) * 100) : 0;
+      opts.onFinish?.(correct, list.length);
+      const msg = pct === 100 ? 'Perfekt! 🏆' : pct >= PASS ? 'Sehr gut! Unit passed ✓' : pct >= 40 ? 'Nicht schlecht – keep practising!' : 'Weiter üben – review the lesson and try again.';
+      pane.innerHTML = `
+        <div class="card ex-box result">
+          <div class="muted">Your score</div>
+          <div class="score" style="color:${pct >= PASS ? 'var(--ok)' : 'var(--bad)'}">${pct}%</div>
+          <div>${correct} of ${list.length} correct · ${msg}</div>
+          <div class="row" style="justify-content:center;margin-top:18px">
+            <button class="btn ghost" id="retry">Try again</button>
+            ${opts.nextHref ? `<a class="btn" href="${opts.nextHref}">${opts.nextLabel}</a>` : ''}
+            <button class="btn ${opts.nextHref ? 'ghost' : ''}" id="exit">${esc(opts.exitLabel || 'Done')}</button>
+          </div>
+          ${mistakes.length ? `<div class="mistakes"><h3>Review your mistakes</h3><ul>${mistakes.map((m) => `<li>${esc(promptText(m.ex))}<br><b>→ ${esc(m.shown)}</b></li>`).join('')}</ul></div>` : ''}
+        </div>`;
+      pane.querySelector('#retry').onclick = () => runExercises(pane, list, opts);
+      pane.querySelector('#exit').onclick = () => opts.onExit?.();
+    };
+    step();
+  }
+  function answerText(ex) {
+    if (ex.type === 'mc') return ex.options[ex.answer];
+    if (ex.type === 'listen') return ex.say;
+    if (ex.type === 'match') return ex.pairs.map((p) => `${p[0]} = ${p[1]}`).join(' · ');
+    return first(ex.answer);
+  }
+  function promptText(ex) {
+    if (ex.type === 'listen') return '🔊 Dictation';
+    if (ex.type === 'match') return ex.q || 'Matching';
+    if (ex.type === 'order') return ex.q || 'Sentence order';
+    return ex.q;
+  }
+
+  /* ---------- router ---------- */
+  function route() {
+    speechSynthesis?.cancel?.();
+    const parts = location.hash.replace(/^#\/?/, '').split('/');
+    window.scrollTo(0, 0);
+    if (!parts[0]) home();
+    else if (parts[0] === 'level') level(parts[1]);
+    else if (parts[0] === 'unit') unitView(parts[1], parts[2]);
+    else if (parts[0] === 'review') review(parts[1]);
+    else notFound();
+  }
+  window.addEventListener('hashchange', route);
+  renderStats();
+  route();
+})();
